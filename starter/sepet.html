@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sepet</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="navbar">
+    <a class="logo" href="index.html">LOGO</a>
+    <nav class="nav-links">
+      <a href="index.html">Anasayfa</a>
+      <a href="about.html">Hakkında</a>
+      <a href="bilgi.html">Bilgi</a>
+      <a href="sepet.html">Sepet</a>
+        <a href="urun-ekle.html">Ürün Ekle</a>
+    </nav>
+  </header>
+
+  <!-- Arama çubuğu (opsiyonel) -->
+  <form class="search-bar" action="#" onsubmit="return false;">
+    <input type="search" placeholder="Sepette ara..." aria-label="Arama" />
+    <button type="submit">Ara</button>
+  </form>
+
+  <main class="container">
+    <h1>Sepetiniz</h1>
+    <div id="cart-page">
+      <div class="cart-items"></div>
+      <div class="cart-footer">Toplam: <strong class="cart-total">0₺</strong></div>
+      <div class="cart-actions"><button class="clear-cart">Sepeti Boşalt</button></div>
+    </div>
+  </main>
+
+  <script>
+    // Render cart on this page
+    function renderCartPage() {
+      const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+      const list = document.querySelector('#cart-page .cart-items');
+      const totalEl = document.querySelector('#cart-page .cart-total');
+      list.innerHTML = '';
+      let total = 0;
+      cart.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'cart-item';
+        const price = Number(item.price || 0);
+        total += price * (item.qty || 1);
+        row.innerHTML = `
+          <div class="cart-item-left"><img src="${item.img || ''}" alt="${item.title || ''}"></div>
+          <div class="cart-item-body"><strong>${item.title}</strong><div>${item.qty || 1} x ${item.price}₺</div></div>
+          <div class="cart-item-actions"><button class="remove-item" data-idx="${idx}">Kaldır</button></div>
+        `;
+        list.appendChild(row);
+      });
+      totalEl.innerText = total.toFixed(2) + '₺';
+
+      // handlers
+      document.querySelectorAll('.remove-item').forEach(btn => {
+        btn.addEventListener('click', function () {
+          const idx = Number(this.dataset.idx);
+          const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+          cart.splice(idx,1);
+          localStorage.setItem('cart', JSON.stringify(cart));
+          renderCartPage();
+        });
+      });
+      const clearBtn = document.querySelector('.clear-cart');
+      if (clearBtn) clearBtn.addEventListener('click', function () { localStorage.removeItem('cart'); renderCartPage(); });
+    }
+    renderCartPage();
+  </script>
+</body>
+</html>
